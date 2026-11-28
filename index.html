@@ -84,7 +84,7 @@ body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-seri
 #dashboard{max-width:none;padding:0;margin:0;min-height:100vh}
 body.signed-in #appHeader{display:none}
 #sidebar{position:fixed;inset:0 auto 0 0;width:238px;background:#124e35;color:#fff;display:flex;flex-direction:column;padding:25px 15px;z-index:20;overflow:auto}
-.brand{display:flex;align-items:center;gap:12px;padding:0 8px 30px}.brand-mark{display:grid;place-items:center;width:42px;height:42px;background:#e3f2e8;color:#124e35;border-radius:12px;font-weight:850;letter-spacing:-1px}.brand strong{display:block;font-size:21px;letter-spacing:.3px}.brand small{display:block;font-size:10px;color:#b5d8c3;letter-spacing:1.7px;margin-top:3px}.nav-label{font-size:10px;letter-spacing:1.5px;color:#a9cfb9;margin:0 10px 12px;font-weight:700}
+.brand{display:flex;align-items:center;gap:12px;padding:0 8px 30px}.brand-mark{display:grid;place-items:center;width:42px;height:42px;background:#e3f2e8;color:#124e35;border-radius:12px;font-weight:850;letter-spacing:-1px}.brand-mark{position:relative;overflow:hidden;flex-shrink:0}.brand-mark img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}.brand-mark img[hidden]{display:none!important}.brand strong{display:block;font-size:21px;letter-spacing:.3px}.brand small{display:block;font-size:10px;color:#b5d8c3;letter-spacing:1.7px;margin-top:3px}.nav-label{font-size:10px;letter-spacing:1.5px;color:#a9cfb9;margin:0 10px 12px;font-weight:700}
 .side-nav{display:grid;gap:5px}.side-nav button{display:flex;align-items:center;gap:12px;text-align:left;background:transparent;color:#d8ece0;font-size:13px;font-weight:550;padding:13px 11px;border-radius:9px;white-space:nowrap}.side-nav button:hover,.side-nav button.active{background:#327658;color:#fff}.side-nav button.active{box-shadow:inset 3px 0 #b7e1c5}.sidebar-bottom{margin-top:auto;padding:35px 10px 5px;color:#acd0ba;font-size:11px}
 [data-icon]{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}[data-icon] svg{width:20px;height:20px;display:block}
 .workspace{margin-left:238px;min-width:0}.topbar{background:white;border-bottom:1px solid var(--line);padding:17px 28px;margin:0;min-height:78px;position:sticky;top:0;z-index:10;flex-wrap:nowrap}.page-title-wrap,.top-user{display:flex;align-items:center;gap:12px;min-width:0}.topbar h1{font-size:21px;margin:3px 0 0;line-height:1.2}.eyebrow{font-size:10px;letter-spacing:1.15px;font-weight:750;color:#648477}.top-user strong,.top-user small{display:block;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.top-user strong{font-size:13px}.top-user small{font-size:11px;color:var(--muted)}.avatar{width:35px;height:35px;border-radius:50%;background:#e8f2eb;color:var(--green)}#menuToggle{display:none}.page-body{padding:26px 28px;max-width:1560px;margin:auto}.welcome{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:4px 0 24px}.welcome h2{font-size:26px;letter-spacing:-.7px;margin:6px 0}.welcome p,.panel-heading p{color:var(--muted);font-size:13px;margin:0}.date-label{background:#e8f0ea;border-radius:9px;padding:10px 13px;font-size:12px;font-weight:600;color:var(--green)}
@@ -132,7 +132,7 @@ body.signed-in #appHeader{display:none}
 
 <main id="dashboard">
  <aside id="sidebar" aria-label="Navigasi utama">
-  <div class="brand"><div class="brand-mark">NS</div><div><strong>NS FOOD</strong><small id="sideRole">ADMIN PANEL</small></div></div>
+  <div class="brand"><div class="brand-mark"><span id="sideBrandFallback">NS</span><img id="sideAvatar" alt="" hidden></div><div><strong>NS FOOD</strong><small id="sideRole">ADMIN PANEL</small></div></div>
   <div class="nav-label">MENU UTAMA</div>
   <nav class="side-nav">
    <button class="admin-nav" data-page="overview"><span data-icon="dashboard"></span>Dashboard</button>
@@ -1051,7 +1051,8 @@ async function openSaleReceipt(id,afterPayment=false){
 // Pengaturan profil Admin: hanya akun yang sedang login, foto dari bucket privat.
 function clearAvatar(){
  avatarVersion++;
- for(const id of ['topAvatar','adminAvatar']){const img=$(id);img.hidden=true;img.removeAttribute('src');}
+ for(const id of ['topAvatar','adminAvatar','sideAvatar']){const img=$(id);img.hidden=true;img.removeAttribute('src');}
+ $('sideBrandFallback').hidden=false;
  if(avatarObjectURL){URL.revokeObjectURL(avatarObjectURL);avatarObjectURL=null;}
 }
 function ownAvatarPath(actor,path){return typeof path==='string'&&path.startsWith(actor.id+'/')&&path.split('/').length===2;}
@@ -1063,7 +1064,8 @@ async function refreshAdminAvatar(){
   if(error||!data)throw error||new Error('Foto tidak tersedia');
   if(currentUser!==actor||version!==avatarVersion)return;
   avatarObjectURL=URL.createObjectURL(data);
-  for(const id of ['topAvatar','adminAvatar']){const img=$(id);img.src=avatarObjectURL;img.hidden=false;}
+  for(const id of ['topAvatar','adminAvatar','sideAvatar']){const img=$(id);img.src=avatarObjectURL;img.hidden=false;}
+  $('sideBrandFallback').hidden=true;
  }catch{if(currentUser===actor&&version===avatarVersion)setMessage('adminProfileMessage','Foto profil belum dapat dimuat. Coba login kembali.');}
 }
 function resetAdminSettings(){
